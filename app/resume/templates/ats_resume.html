@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>{{ resume.contact_name }} - Resume</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 0.5in 0.55in;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: #1a202c;
+      font-size: 10pt;
+      line-height: 1.38;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      border-bottom: 1.5px solid #1e3a5f;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: 19pt;
+      font-weight: 700;
+      margin: 0 0 2px 0;
+      color: #0f2744;
+      letter-spacing: 0.2px;
+    }
+    .headline {
+      font-size: 10.5pt;
+      font-weight: 600;
+      color: #2b4c7e;
+      margin-bottom: 4px;
+    }
+    .contact {
+      font-size: 9pt;
+      color: #4a5568;
+    }
+    section {
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 10.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #0f2744;
+      border-bottom: 1px solid #cbd5e0;
+      padding-bottom: 2px;
+      margin: 0 0 6px 0;
+    }
+    p {
+      margin: 0 0 5px 0;
+    }
+    .skills-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .skills-list li {
+      margin-bottom: 3px;
+    }
+    .role {
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+    .role-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .role-title {
+      font-weight: 700;
+      font-size: 10.2pt;
+      color: #1a202c;
+    }
+    .role-dates {
+      font-size: 9pt;
+      color: #4a5568;
+      white-space: nowrap;
+    }
+    .role-company {
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 3px;
+    }
+    ul.bullets {
+      margin: 2px 0 0 16px;
+      padding: 0;
+    }
+    ul.bullets li {
+      margin-bottom: 2.5px;
+    }
+    .project {
+      margin-bottom: 6px;
+      page-break-inside: avoid;
+    }
+    .project-name {
+      font-weight: 700;
+      color: #1a202c;
+    }
+    .simple-list {
+      margin: 0 0 0 16px;
+      padding: 0;
+    }
+    .simple-list li {
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>{{ resume.contact_name }}</h1>
+    <div class="headline">{{ resume.headline }}</div>
+    <div class="contact">{{ resume.contact_line }}</div>
+  </header>
+
+  <section>
+    <h2>Summary</h2>
+    <p>{{ resume.summary }}</p>
+  </section>
+
+  {% if resume.skills_grouped %}
+  <section>
+    <h2>Core Skills</h2>
+    <ul class="skills-list">
+      {% for group, items in resume.skills_grouped.items() %}
+        {% if items %}
+        <li><strong>{{ group }}:</strong> {{ items | join(", ") }}</li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if resume.experience %}
+  <section>
+    <h2>Experience</h2>
+    {% for exp in resume.experience %}
+    <div class="role">
+      <div class="role-header">
+        <span class="role-title">{{ exp.title }}</span>
+        {% if exp.dates %}<span class="role-dates">{{ exp.dates }}</span>{% endif %}
+      </div>
+      <div class="role-company">
+        {{ exp.company }}{% if exp.location %} &middot; {{ exp.location }}{% endif %}
+      </div>
+      {% if exp.bullets %}
+      <ul class="bullets">
+        {% for bullet in exp.bullets %}
+        <li>{{ bullet }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if resume.projects %}
+  <section>
+    <h2>Projects</h2>
+    {% for proj in resume.projects %}
+    <div class="project">
+      <span class="project-name">{{ proj.name }}:</span> {{ proj.description }}
+      {% if proj.highlights %}
+      <ul class="bullets">
+        {% for hl in proj.highlights %}
+        <li>{{ hl }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if resume.education %}
+  <section>
+    <h2>Education</h2>
+    <ul class="simple-list">
+      {% for edu in resume.education %}
+      <li>{{ edu }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% if resume.certifications %}
+  <section>
+    <h2>Certifications</h2>
+    <ul class="simple-list">
+      {% for cert in resume.certifications %}
+      <li>{{ cert }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+</body>
+</html>

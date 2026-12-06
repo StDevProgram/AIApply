@@ -1,0 +1,27 @@
+# Core AI & Interchangeable LLM SDKs
+google-genai>=1.0.0
+httpx>=0.28.0
+tenacity>=9.0.0
+
+# Job Scraping & Data
+python-jobspy>=1.1.75
+pandas>=2.2.0
+beautifulsoup4>=4.12.0
+pydantic>=2.10.0
+
+# Config & CLI
+PyYAML>=6.0.2
+python-dotenv>=1.0.0
+click>=8.1.0
+
+# Resume Templating & PDF Generation
+Jinja2>=3.1.4
+playwright>=1.50.0
+
+# Localhost Review Dashboard
+fastapi>=0.115.0
+uvicorn>=0.32.0
+python-multipart>=0.0.12
+
+# Testing
+pytest>=8.3.0

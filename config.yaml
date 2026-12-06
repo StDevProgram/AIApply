@@ -1,0 +1,138 @@
+# AIApply Configuration
+
+search:
+  sites:
+    - linkedin
+    - indeed
+  country: Canada
+  linkedin_fetch_description: true
+  queries:
+    - search_term: "QA Automation Engineer Java Selenium"
+      location: "Toronto, Ontario, Canada"
+      is_remote: false
+      hours_old: 48
+      results_wanted: 15
+    - search_term: "SDET Automation Engineer"
+      location: "Toronto, Ontario, Canada"
+      is_remote: false
+      hours_old: 48
+      results_wanted: 15
+    - search_term: "QA Automation Engineer Remote"
+      location: "Canada"
+      is_remote: true
+      hours_old: 48
+      results_wanted: 15
+    - search_term: "Senior SDET Remote"
+      location: "Canada"
+      is_remote: true
+      hours_old: 48
+      results_wanted: 10
+  recruiter_post_keywords:
+    - QA Automation
+    - SDET
+    - Selenium Java
+
+scoring:
+  # Multi-dimensional 1.0 - 5.0 career-ops scale
+  min_apply_score: 3.8
+  max_tailor_per_run: 5
+  # Never tailor/send more than 1 job for the same company
+  max_per_company: 1
+
+filters:
+  # Hybrid or in-person roles must be in the Greater Toronto Area (GTA);
+  # Remote roles are allowed without area restrictions as long as Canada-eligible.
+  require_gta_for_onsite_hybrid: true
+  gta_locations:
+    - toronto
+    - mississauga
+    - brampton
+    - markham
+    - vaughan
+    - oakville
+    - burlington
+    - richmond hill
+    - scarborough
+    - north york
+    - etobicoke
+    - pickering
+    - ajax
+    - whitby
+    - oshawa
+    - milton
+    - newmarket
+    - aurora
+    - halton
+    - peel
+    - york region
+    - durham
+    - greater toronto
+    - gta
+  block_us_visa_w2: true
+  max_applicants: 100
+  company_cooldown_days: 14
+
+security:
+  # Only URLs on these domains (or their subdomains) are trusted for job apply links
+  allowlisted_domains:
+    - linkedin.com
+    - greenhouse.io
+    - lever.co
+    - ashbyhq.com
+    - myworkdayjobs.com
+    - smartrecruiters.com
+    - icims.com
+    - bamboohr.com
+    - jobvite.com
+    - taleo.net
+    - workable.com
+    - recruitee.com
+    - wellfound.com
+    - indeed.com
+    - glassdoor.com
+    - gc.ca
+    - gov.on.ca
+    - ontario.ca
+    - toronto.ca
+    - mississauga.ca
+  block_personal_email_contacts: true
+  max_jd_chars: 12000
+
+government:
+  enabled: true
+  gc_jobs_enabled: true
+  gc_jobs_queries:
+    - "Quality Assurance"
+    - "Test Automation"
+    - "Software Tester"
+    - "IT-02"
+    - "IT-03"
+  gc_jobs_max_per_query: 10
+  municipal_portals:
+    - name: "City of Toronto"
+      search_url: "https://jobs.toronto.ca/jobsatcity/search/"
+      default_location: "Toronto, Ontario, Canada"
+    - name: "City of Mississauga"
+      search_url: "https://jobs.mississauga.ca/search/"
+      default_location: "Mississauga, Ontario, Canada"
+  municipal_keywords:
+    - "QA"
+    - "Quality Assurance"
+    - "Automation"
+    - "Software"
+    - "Testing"
+
+linkedin_content:
+  # Allowlisted tech/industry RSS feeds used to inspire authentic posts
+  rss_feeds:
+    - https://github.blog/feed/
+    - https://martinfowler.com/feed.atom
+    - https://huggingface.co/blog/feed.xml
+    - https://hnrss.org/frontpage?points=150
+  posts_per_run: 2
+  target_keywords:
+    - QA Automation
+    - Selenium WebDriver
+    - REST Assured API Testing
+    - SDET Java
+    - AI Software Testing

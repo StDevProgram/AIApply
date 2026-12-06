@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Job Matches - AIApply{% endblock %}
+{% block content %}
+<div class="grid-4">
+  <div class="card">
+    <div class="kpi-label">Safe Matched Jobs</div>
+    <div class="kpi-value">{{ stats.total_matched }}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Pending Review</div>
+    <div class="kpi-value">{{ stats.pending_review }}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Applied / Interview</div>
+    <div class="kpi-value" style="color: var(--green);">{{ stats.applied }}</div>
+  </div>
+  <div class="card">
+    <div class="kpi-label">Quarantined Scams</div>
+    <div class="kpi-value" style="color: var(--red);">{{ stats.quarantined }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+    <h2 style="margin:0;">Discovered Roles</h2>
+    <form method="get" action="/" class="inline-form">
+      <label for="status_filter" class="muted">Filter:</label>
+      <select id="status_filter" name="status" onchange="this.form.submit()">
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active Matches (Default)</option>
+        <option value="pending_review" {% if status_filter == 'pending_review' %}selected{% endif %}>Pending Review</option>
+        <option value="approved_to_apply" {% if status_filter == 'approved_to_apply' %}selected{% endif %}>Approved to Apply</option>
+        <option value="applied" {% if status_filter == 'applied' %}selected{% endif %}>Applied</option>
+        <option value="interview" {% if status_filter == 'interview' %}selected{% endif %}>Interview</option>
+        <option value="skipped" {% if status_filter == 'skipped' %}selected{% endif %}>Skipped / Filtered Out</option>
+        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All (incl. Skipped)</option>
+      </select>
+    </form>
+  </div>
+
+  {% if jobs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Role &amp; Company</th>
+        <th>Score</th>
+        <th>Security</th>
+        <th>Resume</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td>
+          <a href="/jobs/{{ job.id }}"><strong>{{ job.title }}</strong></a>
+          {% if job.source == 'linkedin_recruiter_post' %}
+            <span class="badge badge-safe" style="margin-left:6px;">Recruiter Post</span>
+          {% elif job.source == 'gov_canada_federal' %}
+            <span class="badge badge-grade" style="margin-left:6px;">Gov Federal</span>
+          {% elif job.source == 'gov_municipal_gta' %}
+            <span class="badge badge-grade" style="margin-left:6px;">Gov Municipal GTA</span>
+          {% elif job.source in ('gov_manual', 'gov_ontario_provincial') %}
+            <span class="badge badge-grade" style="margin-left:6px;">Gov Portal</span>
+          {% endif %}
+          <br/>
+          <span class="muted">
+            {{ job.company or 'Unknown' }} &middot; {{ job.location or 'Location N/A' }}{% if job.is_remote %} (Remote){% endif %}
+            {% if job.applicant_count is not none %} &middot; {{ job.applicant_count }} applicants{% endif %}
+          </span>
+        </td>
+        <td>
+          {% if job.overall_score %}
+            <span class="badge badge-grade">{{ "%.1f"|format(job.overall_score) }}/5.0 ({{ job.grade }})</span>
+          {% else %}
+            <span class="muted">Unscored</span>
+          {% endif %}
+        </td>
+        <td>
+          <span class="badge badge-{{ job.security_status }}">{{ job.security_status|upper }} ({{ job.security_risk_score }})</span>
+        </td>
+        <td>
+          {% if job.resume_pdf_path %}
+            <a href="/jobs/{{ job.id }}/resume.pdf" class="btn btn-secondary">PDF</a>
+          {% elif job.resume_md_path %}
+            <a href="/jobs/{{ job.id }}" class="btn btn-secondary">MD</a>
+          {% else %}
+            <span class="muted">&mdash;</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="/jobs/{{ job.id }}/status" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <select name="status">
+              {% for opt in ['pending_review', 'approved_to_apply', 'applied', 'interview', 'rejected', 'skipped'] %}
+                <option value="{{ opt }}" {% if job.status == opt %}selected{% endif %}>{{ opt.replace('_', ' ')|title }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary">Save</button>
+          </form>
+        </td>
+        <td>
+          {% if job.sanitized_url %}
+            <a href="{{ job.sanitized_url }}" target="_blank" rel="noopener noreferrer" class="btn">Apply Link</a>
+          {% else %}
+            <span class="muted">URL blocked</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">No jobs recorded yet. Run <code>python cli.py scan</code> to discover and score roles.</p>
+  {% endif %}
+</div>
+
+{% if recruiter_links %}
+<div class="card">
+  <h3 style="margin-top:0;">Find Individual Recruiter Hiring Posts (Past Week)</h3>
+  <p class="muted">Direct LinkedIn content search links for recruiters posting roles on their profiles (GTA &amp; Remote Canada):</p>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    {% for link in recruiter_links %}
+      <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+        Search Hiring Posts: {{ link.keyword }}
+      </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if gov_portals %}
+<div class="card">
+  <h3 style="margin-top:0;">Canadian Government Portals &amp; Manual Intake (Federal, Ontario Provincial, GTA Municipal)</h3>
+  <p class="muted">Federal GC Jobs, City of Toronto, and City of Mississauga are auto-scanned during <code>cli.py agent-fetch</code>. Ontario Public Service (GO Jobs) uses hCaptcha, so open it in your browser and paste promising roles below:</p>
+  <ul style="padding-left:18px; margin-bottom:14px;">
+    {% for gp in gov_portals %}
+      <li>
+        <a href="{{ gp.url }}" target="_blank" rel="noopener noreferrer"><strong>{{ gp.name }}</strong></a>
+        <span class="muted"> &mdash; {{ gp.mode }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  <details>
+    <summary style="cursor:pointer; font-weight:600; color:#60a5fa; margin-bottom:10px;">+ Paste a Government Job Posting (e.g., Ontario GO Jobs / Job Bank)</summary>
+    <form method="post" action="/jobs/ingest-manual" style="display:grid; gap:10px; margin-top:10px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
+        <input type="text" name="title" required placeholder="Job Title (e.g. QA Automation Specialist)" />
+        <input type="text" name="company" placeholder="Ministry / Agency (e.g. Ontario Public Service)" />
+        <input type="text" name="location" placeholder="Location (e.g. Toronto, ON)" />
+      </div>
+      <input type="url" name="job_url" required placeholder="https://www.gojobs.gov.on.ca/Preview.aspx?JobID=..." />
+      <label style="display:flex; gap:8px; align-items:center; font-size:0.86rem;">
+        <input type="checkbox" name="is_remote" value="yes" style="width:auto;" />
+        <span>Fully remote role</span>
+      </label>
+      <textarea name="description" rows="4" required placeholder="Paste the job description text here..."></textarea>
+      <div><button type="submit" class="btn">Audit, Filter &amp; Queue Government Job</button></div>
+    </form>
+  </details>
+</div>
+{% endif %}
+{% endblock %}

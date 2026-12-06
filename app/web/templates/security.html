@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Security &amp; Audit - AIApply{% endblock %}
+{% block content %}
+<div class="card">
+  <h2 style="margin-top:0;">Quarantined &amp; Flagged Postings</h2>
+  <p class="muted">Jobs flagged for sketchy URLs, URL shorteners, personal email traps, Telegram/WhatsApp lures, or prompt-injection attempts. Blocked jobs are never tailored or emailed.</p>
+  {% if flagged_jobs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Title &amp; Company</th>
+        <th>Security</th>
+        <th>Detected Flags</th>
+        <th>Raw URL</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in flagged_jobs %}
+      <tr>
+        <td><strong>{{ job.title }}</strong><br/><span class="muted">{{ job.company or 'Unknown' }}</span></td>
+        <td><span class="badge badge-{{ job.security_status }}">{{ job.security_status|upper }} ({{ job.security_risk_score }})</span></td>
+        <td>
+          {% for flag in job.security_flags %}
+            <code>{{ flag }}</code><br/>
+          {% endfor %}
+        </td>
+        <td><code style="word-break:break-all;">{{ job.job_url }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">No sketchy or quarantined postings recorded.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h2 style="margin-top:0;">Audit Log</h2>
+  {% if logs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Timestamp (UTC)</th>
+        <th>Event</th>
+        <th>Entity</th>
+        <th>Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr>
+        <td class="muted">{{ log.created_at }}</td>
+        <td><code>{{ log.event_type }}</code></td>
+        <td>{{ log.entity_type }} #{{ log.entity_id or '-' }}</td>
+        <td><code>{{ log.details_json }}</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">No audit events recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

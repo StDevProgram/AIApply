@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}LinkedIn Studio - AIApply{% endblock %}
+{% block content %}
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap:16px;">
+  <div class="card">
+    <h2 style="margin-top:0;">Original Post Drafts</h2>
+    <p class="muted">
+      Review, edit, and copy posts manually — or publish via the Official LinkedIn API (<code>w_member_social</code>) only after explicit confirmation.
+      {% if not oauth_ready %}
+        <br/>Status: <strong>Manual copy-paste mode</strong> (Official OAuth token not set in <code>.env</code>).
+        {% if oauth_client_ready %}
+          <a href="/linkedin/oauth/start" class="btn btn-secondary" style="margin-top:6px;">Connect Official LinkedIn OAuth</a>
+        {% endif %}
+      {% else %}
+        <br/>Status: <strong style="color:var(--green);">Official LinkedIn API connected</strong> ({{ person_urn }})
+      {% endif %}
+    </p>
+
+    {% for draft in drafts %}
+    <div style="border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:14px; background: var(--bg);">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong>{{ draft.title }}</strong>
+        <span class="badge badge-grade">{{ draft.approval_status|upper }}</span>
+      </div>
+      <form method="post" action="/linkedin/drafts/{{ draft.id }}/update">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <textarea id="draft_text_{{ draft.id }}" name="content" rows="6">{{ draft.content }}</textarea>
+        <input type="text" name="hashtags" value="{{ draft.hashtags }}" style="margin-top:6px;" placeholder="#AIEngineering #Python" />
+        <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+          <button type="submit" name="action" value="save" class="btn btn-secondary">Save Edits</button>
+          <button type="submit" name="action" value="approve" class="btn btn-secondary">Mark Approved</button>
+          <button type="button" class="btn btn-secondary" onclick="copyTextById('draft_text_{{ draft.id }}')">Copy Post</button>
+        </div>
+      </form>
+
+      <form method="post" action="/linkedin/drafts/{{ draft.id }}/publish" style="margin-top:10px; padding-top:10px; border-top:1px dashed var(--border);">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label style="display:flex; gap:8px; align-items:center; font-size:0.84rem; margin-bottom:8px;">
+          <input type="checkbox" name="confirm_human_publish" value="yes" style="width:auto;" />
+          <span>I have reviewed this post and explicitly approve publishing it to my LinkedIn profile.</span>
+        </label>
+        <button type="submit" class="btn">Approve &amp; Publish via Official LinkedIn API</button>
+      </form>
+    </div>
+    {% else %}
+      <p class="muted">No drafts yet. Run <code>python cli.py linkedin-draft</code> to generate recruiter-visibility drafts.</p>
+    {% endfor %}
+  </div>
+
+  <div>
+    <div class="card">
+      <h2 style="margin-top:0;">Reply / Comment Crafter (100% ToS-Safe)</h2>
+      <p class="muted">Open relevant live discussions below, paste a post you want to engage with, and generate 3 high-signal replies to paste manually.</p>
+      {% if search_links %}
+      <ul style="padding-left:18px; margin-bottom:14px;">
+        {% for item in search_links %}
+          <li><a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">Find recent LinkedIn posts: {{ item.keyword }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+
+      <form method="post" action="/linkedin/craft-replies">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <label class="muted">Post URL (optional):</label>
+        <input type="url" name="post_url" placeholder="https://www.linkedin.com/posts/..." style="margin-bottom:8px;" />
+        <label class="muted">Paste LinkedIn Post Text:</label>
+        <textarea name="post_text" rows="5" required placeholder="Paste the post content here..."></textarea>
+        <button type="submit" class="btn" style="margin-top:10px;">Generate 3 Reply Options</button>
+      </form>
+
+      {% if crafted_replies %}
+      <hr style="border-color: var(--border); margin:16px 0;" />
+      <h3 style="margin-top:0;">Generated Reply Options</h3>
+      {% for opt in crafted_replies %}
+        <div style="border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; background: var(--bg);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>{{ opt.angle }}</strong>
+            <button type="button" class="btn btn-secondary" onclick="copyTextById('reply_opt_{{ loop.index }}')">Copy</button>
+          </div>
+          <p id="reply_opt_{{ loop.index }}" style="margin:6px 0;">{{ opt.comment_text }}</p>
+          <div class="muted">{{ opt.why_it_works }}</div>
+        </div>
+      {% endfor %}
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h2 style="margin:0;">Recruiter Search SEO</h2>
+        <form method="post" action="/linkedin/seo-refresh">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-secondary">Refresh from Matched Jobs</button>
+        </form>
+      </div>
+      {% if seo_report %}
+        <p class="muted">Generated: {{ seo_report.created_at }}</p>
+        <h4>Headline Options</h4>
+        <ul>
+          {% for h in seo_report.report.headline_options %}
+            <li>{{ h }}</li>
+          {% endfor %}
+        </ul>
+        <h4>High-Demand Keywords to Highlight</h4>
+        <p>{{ seo_report.report.top_missing_keywords|join(', ') }}</p>
+        <h4>Skills to Pin</h4>
+        <p>{{ seo_report.report.skills_to_pin|join(', ') }}</p>
+        <h4>About &amp; Visibility Tips</h4>
+        <ul>
+          {% for tip in seo_report.report.about_improvements %}
+            <li>{{ tip }}</li>
+          {% endfor %}
+          {% for tip in seo_report.report.search_visibility_tips %}
+            <li>{{ tip }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Click "Refresh from Matched Jobs" or run <code>python cli.py seo-report</code> to optimize your LinkedIn profile for recruiter searches.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

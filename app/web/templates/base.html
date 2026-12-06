@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AIApply Review Dashboard{% endblock %}</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: #60a5fa; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #1e3a8a;
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+    .nav { display: flex; gap: 18px; align-items: center; }
+    .nav a { color: var(--muted); font-weight: 600; font-size: 0.92rem; }
+    .nav a.active, .nav a:hover { color: #fff; text-decoration: none; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 24px; }
+    .banner {
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+    }
+    .flash {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .flash.error {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .kpi-value { font-size: 1.8rem; font-weight: 700; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-safe { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+    .badge-warn { background: rgba(245,158,11,0.2); color: #fcd34d; }
+    .badge-blocked { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .badge-grade { background: rgba(59,130,246,0.2); color: #93c5fd; }
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--accent-hover); text-decoration: none; }
+    .btn-secondary { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-secondary:hover { background: #334155; }
+    .btn-danger { background: #b91c1c; }
+    .btn-danger:hover { background: #991b1b; }
+    input[type="text"], input[type="url"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .inline-form { display: inline-flex; gap: 6px; align-items: center; }
+    .inline-form select { width: auto; padding: 5px 8px; font-size: 0.82rem; }
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      white-space: pre-wrap;
+      font-size: 0.86rem;
+      overflow-x: auto;
+    }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      AIApply
+      <span class="pill">Human-in-the-Loop</span>
+      <span class="pill">Localhost Only</span>
+    </div>
+    <nav class="nav">
+      <a href="/" class="{% if active_tab == 'jobs' %}active{% endif %}">Job Matches</a>
+      <a href="/linkedin" class="{% if active_tab == 'linkedin' %}active{% endif %}">LinkedIn Studio</a>
+      <a href="/security" class="{% if active_tab == 'security' %}active{% endif %}">Security &amp; Audit</a>
+    </nav>
+  </header>
+  <main class="container">
+    <div class="banner">
+      <strong>Safety Guarantee:</strong> Nothing is applied or published automatically. Every action requires your explicit review and confirmation.
+    </div>
+    {% if flash %}
+      <div class="flash {% if flash_error %}error{% endif %}">{{ flash }}</div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script>
+    function copyTextById(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var text = el.value !== undefined ? el.value : el.innerText;
+      navigator.clipboard.writeText(text);
+    }
+  </script>
+</body>
+</html>

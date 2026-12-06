@@ -1,0 +1,36 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Uploaded personal resume files
+profile/master_resume.md
+profile/*.pdf
+profile/*.docx
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Runtime data & generated outputs
+data/
+output/
+*.db
+*.db-wal
+*.db-shm
+*.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} - AIApply{% endblock %}
+{% block content %}
+<p><a href="/">&larr; Back to Job Matches</a></p>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+    <div>
+      <h1 style="margin:0 0 4px 0; font-size:1.5rem;">
+        {{ job.title }}
+        {% if job.source == 'linkedin_recruiter_post' %}
+          <span class="badge badge-safe" style="font-size:0.8rem; vertical-align:middle;">Recruiter Post</span>
+        {% elif job.source == 'gov_canada_federal' %}
+          <span class="badge badge-grade" style="font-size:0.8rem; vertical-align:middle;">Gov Federal</span>
+        {% elif job.source == 'gov_municipal_gta' %}
+          <span class="badge badge-grade" style="font-size:0.8rem; vertical-align:middle;">Gov Municipal GTA</span>
+        {% elif job.source in ('gov_manual', 'gov_ontario_provincial') %}
+          <span class="badge badge-grade" style="font-size:0.8rem; vertical-align:middle;">Gov Portal</span>
+        {% endif %}
+      </h1>
+      <p class="muted" style="margin:0;">
+        {{ job.company or 'Unknown Company' }} &middot; {{ job.location or 'Location N/A' }}
+        {% if job.is_remote %}(Remote){% endif %}
+        &middot; Source: {{ job.source }}
+        {% if job.applicant_count is not none %} &middot; {{ job.applicant_count }} applicants{% endif %}
+      </p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      {% if job.resume_pdf_path %}
+        <a href="/jobs/{{ job.id }}/resume.pdf" class="btn btn-secondary">Download Tailored PDF</a>
+      {% endif %}
+      {% if job.sanitized_url %}
+        <a href="{{ job.sanitized_url }}" target="_blank" rel="noopener noreferrer" class="btn">Open Verified Apply Link</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+  <div class="card">
+    <h3 style="margin-top:0;">Career-Ops Evaluation</h3>
+    {% if job.evaluation %}
+      <p>
+        <span class="badge badge-grade">Overall: {{ "%.1f"|format(job.overall_score) }}/5.0 (Grade {{ job.grade }})</span>
+        <span class="muted" style="margin-left:8px;">Action: <strong>{{ job.evaluation.recommended_action|upper }}</strong></span>
+      </p>
+      <p>{{ job.evaluation.summary_reason }}</p>
+      <p class="muted">
+        Role Match: {{ job.evaluation.role_match }} |
+        Skills: {{ job.evaluation.skills_overlap }} |
+        Seniority: {{ job.evaluation.seniority_fit }} |
+        Domain: {{ job.evaluation.domain_fit }}
+      </p>
+      <p><strong>Matched Skills:</strong> {{ (job.evaluation.matched_skills or [])|join(', ') or 'None' }}</p>
+      <p><strong>Honest Gaps:</strong> {{ (job.evaluation.missing_skills or [])|join(', ') or 'None' }}</p>
+      {% if job.evaluation.red_flags %}
+        <p><strong>Role Red Flags:</strong> {{ job.evaluation.red_flags|join(', ') }}</p>
+      {% endif %}
+    {% else %}
+      <p class="muted">Evaluation data unavailable.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Security Audit</h3>
+    <p>
+      <span class="badge badge-{{ job.security_status }}">{{ job.security_status|upper }} (Risk {{ job.security_risk_score }}/100)</span>
+    </p>
+    {% if job.security_flags %}
+      <ul>
+        {% for flag in job.security_flags %}
+          <li><code>{{ flag }}</code></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Passed URL allowlist, anti-scam, personal-email, and prompt-injection checks.</p>
+    {% endif %}
+    <hr style="border-color: var(--border); margin: 14px 0;" />
+    <form method="post" action="/jobs/{{ job.id }}/status" class="inline-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <label for="detail_status">Update Status:</label>
+      <select id="detail_status" name="status">
+        {% for opt in ['pending_review', 'approved_to_apply', 'applied', 'interview', 'rejected', 'skipped', 'quarantined'] %}
+          <option value="{{ opt }}" {% if job.status == opt %}selected{% endif %}>{{ opt.replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn">Update</button>
+    </form>
+  </div>
+</div>
+
+{% if job.cover_note %}
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3 style="margin:0;">Suggested Cover Note</h3>
+    <button type="button" class="btn btn-secondary" onclick="copyTextById('cover_note_box')">Copy</button>
+  </div>
+  <pre id="cover_note_box">{{ job.cover_note }}</pre>
+</div>
+{% endif %}
+
+{% if resume_md_content %}
+<div class="card">
+  <h3 style="margin-top:0;">Tailored Resume (Markdown Preview)</h3>
+  <pre>{{ resume_md_content }}</pre>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin-top:0;">Sanitized Job Description</h3>
+  <pre>{{ job.description_sanitized }}</pre>
+</div>
+{% endblock %}
